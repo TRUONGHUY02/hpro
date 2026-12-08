@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Trader Simulator</title>
+<meta name="claude:search" content="Trader Simulator is a pixel-art idle game. You start with 1000 dollars, trade simulated stocks, crypto, forex and futures, pay rent, power and food, buy a laptop, car or office, and climb a leaderboard. Looks like a red and white retro game, similar to Tuber Simulator.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff7f3;--panel:#fff;--ink:#2a1214;--red:#d32f2f;--mut:#7a5a5c;--up:#2e7d32;--dn:#c62828;--sh:#2a1214;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c0e10;--panel:#2a1517;--ink:#fbeceb;--red:#ef5350;--mut:#c9a3a5;--up:#66bb6a;--dn:#ef5350;--sh:#000;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1c0e10;--panel:#2a1517;--ink:#fbeceb;--red:#ef5350;--mut:#c9a3a5;--up:#66bb6a;--dn:#ef5350;--sh:#000;color-scheme:dark}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 "Courier New",monospace}
+.w{max-width:560px;margin:0 auto;padding:8px}
+h1,button,.tt{font-family:"Press Start 2P","Courier New",monospace}
+h1{font-size:14px;margin:4px 0;color:var(--red)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
+.st div,.box{background:var(--panel);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--sh);padding:5px 6px}
+.st small{display:block;color:var(--mut);font-size:11px}
+.st b{font-size:14px}
+canvas{display:block;width:100%;image-rendering:pixelated;border:3px solid var(--ink);box-sizing:border-box;background:#000}
+#ch{height:64px;margin-top:6px;image-rendering:auto}
+#nw{background:var(--red);color:#fff;font-size:12px;padding:5px 8px;margin:6px 0;border:3px solid var(--ink);min-height:18px}
+.tabs{display:flex;gap:4px;margin:6px 0}
+button{font-size:9px;padding:8px 6px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);box-shadow:2px 2px 0 var(--sh);cursor:pointer}
+button:active{transform:translate(2px,2px);box-shadow:none}
+button.on,button.p{background:var(--red);color:#fff}
+button:disabled{opacity:.4}
+.tabs button{flex:1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:2px dashed var(--mut)}
+.row:last-child{border:0}
+.bt{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+.up{color:var(--up)}.dn{color:var(--dn)}.m{color:var(--mut)}
+input{font:inherit;padding:8px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);width:100%;box-sizing:border-box}
+#start{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+#start .box{max-width:360px;width:100%}
+</style>
+</head>
+<body>
+<div id="start"><div class="box"><h1>TRADER SIMULATOR</h1><p>Bạn có 1.000 USD. Đặt tên quỹ của bạn rồi bắt đầu giao dịch. Giá BTC, ETH và 3 cổ phiếu là giá thật khi có server, còn lại là mô phỏng.</p><input id="nm" maxlength="20" placeholder="Tên quỹ của bạn"><div class="bt"><button class="p" id="go">Bắt đầu</button></div></div></div>
+<div class="w">
+<div class="top"><h1>TRADER SIM</h1><div><span class="tt" id="lv" style="font-size:9px"></span> <button id="mu">Nhạc</button></div></div>
+<div class="st"><div><small>Tiền mặt</small><b id="cs"></b></div><div><small>Tài sản ròng</small><b id="wo"></b></div><div><small id="tm"></small><b id="op"></b></div></div>
+<canvas id="sc" width="160" height="72"></canvas>
+<div id="nw">Chào mừng đến sàn giao dịch.</div>
+<div class="tabs"><button data-t="trade" class="on">Giao dịch</button><button data-t="shop">Cửa hàng</button><button data-t="life">Cuộc sống</button><button data-t="top">Top</button></div>
+<div class="box" id="pn"></div>
+<canvas id="ch" width="320" height="64"></canvas>
+<p class="m" style="font-size:11px">Cổ phiếu và futures chỉ giao dịch từ thứ 2 đến thứ 6, 9h đến 17h (giờ trong game). Crypto và forex mở cả ngày. 1 giờ trong game bằng 1 giây.</p>
+</div>
+<script>
+const $=s=>document.querySelector(s),KEY='trader-sim-v1';
+const A=[
+{id:'AAPL',n:'AAPL Apple',c:'Cổ phiếu',p:190,v:.006},{id:'TSLA',n:'TSLA Tesla',c:'Cổ phiếu',p:240,v:.012},{id:'NVDA',n:'NVDA Nvidia',c:'Cổ phiếu',p:480,v:.011},
+{id:'BTC',n:'BTC Bitcoin',c:'Crypto',p:42000,v:.013},{id:'ETH',n:'ETH Ethereum',c:'Crypto',p:2300,v:.015},
+{id:'EUR',n:'EUR/USD',c:'Forex',p:1.08,v:.002},{id:'GOLD',n:'Vàng (futures)',c:'Futures',p:2050,v:.004},{id:'OIL',n:'Dầu WTI (futures)',c:'Futures',p:78,v:.009}];
+const CATS=['Cổ phiếu','Crypto','Forex','Futures'];
+const I=[
+{id:'laptop',n:'Laptop cũ',p:500,t:'Phí giao dịch 0,6%. Mang theo được khi hết nhà'},
+{id:'pc',n:'Máy tính xịn',p:4000,t:'Phí giao dịch 0,2%'},
+{id:'gold',n:'Vàng miếng',p:900,t:'Dễ thế chấp'},
+{id:'bike',n:'Xe máy',p:1800,t:'Trang trí và thế chấp'},
+{id:'car',n:'Ô tô',p:22000,t:'Trang trí và thế chấp'},
+{id:'rolex',n:'Đồng hồ Limited',p:15000,t:'Hàng giới hạn',lim:1},
+{id:'flat',n:'Căn hộ',p:90000,t:'Hết tiền thuê nhà'},
+{id:'office',n:'Văn phòng công ty',p:250000,t:'Mở quỹ cho người chơi khác (sắp có)'},
+{id:'super',n:'Siêu xe Limited',p:300000,t:'Hàng giới hạn',lim:1}];
+const TITLES=['Thực tập','Tập sự','Trader','Chuyên gia','Triệu phú','Ông trùm'],TH=[2e3,2e4,2e5,2e6,2e7];
+const NEWS=[['Fed giữ nguyên lãi suất, cổ phiếu nhích lên','Cổ phiếu',.02],['Tesla thu hồi hàng loạt xe','TSLA',-.06],['Nvidia ra chip AI mới','NVDA',.07],['Bitcoin ETF được duyệt','BTC',.08],['Sàn crypto bị hack','Crypto',-.07],['OPEC cắt giảm sản lượng dầu','OIL',.06],['Lạm phát tăng, vàng được săn đón','GOLD',.04],['USD mạnh lên','EUR',-.015]];
+let LIVE={},LN=[],S,P={},H={},sel='AAPL',tab='trade',cat='Cổ phiếu',typing=0,fl=[],cf=[],fr=0,uid=null,db=null,board=[],lastPush=0,ac=null,mus=null,ni=0;
+const fmt=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:Math.abs(n)<100?2:0});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fresh=name=>({name,cash:1000,day:0,hour:8,items:{},hold:{},cost:{},loan:0,rentDue:7,elecDue:3,out:null,ate:0,home:true,lvl:0,lim:{rolex:3,super:1},over:false,music:false});
+A.forEach(a=>{P[a.id]=a.p;H[a.id]=Array(60).fill(a.p)});
+const say=t=>{$('#nw').textContent=t};
+const open=a=>a.c=='Crypto'||a.c=='Forex'||(S.day%7<5&&S.hour>=9&&S.hour<17);
+const dead=()=>S.out!==null&&S.day-S.out>=1;
+const powered=()=>S.home&&S.out===null;
+const rate=()=>powered()?(S.items.pc?.002:S.items.laptop?.006:.015):(S.items.laptop?.012:.03);
+const iv=()=>I.reduce((s,i)=>s+(S.items[i.id]?i.p:0),0);
+const hv=()=>Object.keys(S.hold).reduce((s,k)=>s+S.hold[k]*P[k],0);
+const nw=()=>S.cash+hv()+iv()*.8-S.loan;
+function snd(k){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=k;g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}catch(e){}}
+function music(on){clearInterval(mus);mus=null;if(on){const n=[262,330,392,523,392,330,294,392];let i=0;mus=setInterval(()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=n[i++%8];g.gain.value=.03;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.3);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}catch(e){}},320)}}
+function pop(v){fl.push({x:60+Math.random()*50,y:28,s:(v>=0?'+':'')+fmt(v),g:v>=0});snd(v>=0?1320:220)}
+function burst(){for(let i=0;i<60;i++)cf.push({x:80,y:30,vx:(Math.random()-.5)*3,vy:-Math.random()*3-1,c:['#ffd54f','#ef5350','#fff','#4caf50'][i%4],t:60})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({S,P,H}))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.S){S=d.S;P=d.P;H=d.H;return true}}catch(e){}return false}
+function trade(k,x){const a=A.find(t=>t.id==sel);if(S.over)return;if(dead())return say('Điện thoại hết pin. Cần có điện để giao dịch.');if(!open(a))return say('Thị trường đang đóng cửa.');
+const r=rate(),p=P[sel];
+if(k=='buy'){let amt=x=='all'?S.cash:x<=1?S.cash*x:x;amt=Math.min(amt,S.cash);if(amt<1)return say('Không đủ tiền mặt.');S.cash-=amt;S.hold[sel]=(S.hold[sel]||0)+amt*(1-r)/p;S.cost[sel]=(S.cost[sel]||0)+amt;say('Đã mua '+fmt(amt)+' '+a.id+'. Phí '+(r*100).toFixed(1)+'%.');typing=12;snd(520)}
+else{const u=S.hold[sel]||0;if(!u)return say('Bạn chưa có '+a.id+' để bán.');const got=u*p*(1-r),c=S.cost[sel]||0;S.cash+=got;delete S.hold[sel];delete S.cost[sel];pop(got-c);say('Đã bán '+a.id+', nhận '+fmt(got)+'.');typing=12}
+render();hud()}
+function buy(id){const i=I.find(t=>t.id==id);if(S.items[id])return;if(S.cash<i.p)return say('Không đủ tiền mua '+i.n+'.');if(i.lim&&S.lim[id]<=0)return say(i.n+' đã hết hàng.');S.cash-=i.p;S.items[id]=1;if(i.lim)S.lim[id]--;if(id=='flat'){S.rentDue=1e9}snd(660);burst();say('Đã mua '+i.n+'.');render();hud()}
+function evict(){let g=0;I.forEach(i=>{if(S.items[i.id]&&i.id!='laptop'){g+=i.p*.3;delete S.items[i.id]}});S.cash+=g;S.home=false;S.out=S.day;say('Bạn bị đuổi khỏi nhà. Đồ đạc bị thanh lý 30%, nhận '+fmt(g)+'. Giờ chỉ còn điện thoại.')}
+function act(a){
+if(a=='rent'){const c=S.day>S.rentDue?132:120;if(S.cash<c)return say('Không đủ tiền nhà.');S.cash-=c;S.rentDue=Math.max(S.rentDue,S.day)+7;say('Đã trả tiền nhà '+fmt(c)+'.')}
+else if(a=='home'){if(S.cash<300)return say('Cần 300 USD tiền cọc.');S.cash-=300;S.home=true;S.out=null;S.rentDue=S.day+7;say('Đã thuê lại nhà.')}
+else if(a=='elec'){if(S.cash<25)return say('Không đủ tiền điện.');S.cash-=25;S.elecDue=Math.max(S.elecDue,S.day)+3;S.out=S.home?null:S.out;say('Đã trả tiền điện.')}
+else if(a=='eat'){if(S.cash<12)return say('Không đủ tiền ăn.');S.cash-=12;S.ate=S.day;say('Đã ăn một bữa.')}
+else if(a=='borrow'){const m=Math.floor(iv()*.5-S.loan);if(m<=0)return say('Không còn hạn mức thế chấp.');S.loan+=m;S.cash+=m;say('Đã vay '+fmt(m)+'. Lãi 1% mỗi ngày.')}
+else if(a=='repay'){const m=Math.min(S.cash,S.loan);if(m<=0)return say('Không có gì để trả.');S.cash-=m;S.loan-=m;say('Đã trả nợ '+fmt(m)+'.')}
+else if(a.startsWith('sell:')){const id=a.slice(5),i=I.find(t=>t.id==id);if(!S.items[id])return;delete S.items[id];S.cash+=i.p*.8;say('Đã bán '+i.n+' được '+fmt(i.p*.8)+'.')}
+snd(440);render();hud()}
+function day(){S.day++;if(S.loan>0)S.loan*=1.01;
+if(S.home&&S.day>S.elecDue&&S.out===null){S.out=S.day;say('Mất điện! Điện thoại chỉ trụ được 1 ngày. Hãy trả tiền điện.')}
+if(S.day-S.ate>=3){S.cash-=800;S.ate=S.day;say('Bạn kiệt sức, phải vào viện. Viện phí 800 USD.')}
+if(S.home&&!S.items.flat&&S.day>=S.rentDue+7)evict();
+if(S.cash<0&&!iv()&&!Object.keys(S.hold).length&&!S.over){S.over=true;say('Cháy tài khoản. Hết tài sản để thế chấp. Bấm Chơi lại.')}}
+async function pull(){try{const r=await fetch('/api/data');if(!r.ok)return;const d=await r.json();LIVE=d.prices||{};LN=d.news||[]}catch(e){}}
+function tick(){if(!S||S.over)return;S.hour++;if(S.hour>=24){S.hour=0;day()}
+A.forEach(a=>{if(LIVE[a.id]){P[a.id]=LIVE[a.id];H[a.id].push(P[a.id]);H[a.id].shift()}else if(open(a)){const z=(Math.random()+Math.random()+Math.random()-1.5)*2;P[a.id]=Math.max(a.p*.05,P[a.id]*(1+a.v*z));H[a.id].push(P[a.id]);H[a.id].shift()}});
+if(LN.length&&S.hour%4==0)say('Tin thật: '+LN[ni++%LN.length]);else if(!LN.length&&Math.random()<.07){const e=NEWS[ni++%NEWS.length];A.forEach(a=>{if(a.id==e[1]||a.c==e[1])P[a.id]*=1+e[2]});say('Tin mô phỏng: '+e[0])}
+const w=nw();while(S.lvl<5&&w>=TH[S.lvl]){S.lvl++;burst();snd(1046);say('Lên cấp: '+TITLES[S.lvl])}
+if(S.hour%6==0)save();render();hud()}
+function hud(){$('#cs').textContent=fmt(S.cash);$('#wo').textContent=fmt(nw());const d=['T2','T3','T4','T5','T6','T7','CN'][S.day%7];$('#tm').textContent='Ngày '+S.day+' ('+d+')';$('#op').textContent=String(S.hour).padStart(2,'0')+':00';$('#lv').textContent=TITLES[S.lvl]+' | '+S.name;$('#cs').className=S.cash<0?'dn':''}
+function render(){const p=$('#pn');let h='';
+if(S.over)h='<p><b>Hết game.</b> Giá trị cuối: '+fmt(nw())+'</p><div class="bt"><button class="p" data-a="reset">Chơi lại</button></div>';
+else if(tab=='trade'){h='<div class="bt">'+CATS.map(c=>'<button data-c="'+c+'" class="'+(c==cat?'on':'')+'">'+c+'</button>').join('')+'</div>';
+A.filter(a=>a.c==cat).forEach(a=>{const hh=H[a.id],ch=P[a.id]/hh[0]-1,u=S.hold[a.id]||0;h+='<div class="row" data-s="'+a.id+'" style="cursor:pointer;'+(a.id==sel?'background:rgba(211,47,47,.12)':'')+'"><div><b>'+a.n+'</b><br><span class="m">'+(LIVE[a.id]?'Giá thật | ':'')+(open(a)?'Đang mở':'Đóng cửa')+(u?' | có '+fmt(u*P[a.id]):'')+'</span></div><div style="text-align:right"><b>'+fmt(P[a.id])+'</b><br><span class="'+(ch>=0?'up':'dn')+'">'+(ch>=0?'+':'')+(ch*100).toFixed(1)+'%</span></div></div>'});
+const a=A.find(t=>t.id==sel);h+='<p class="m">Đang chọn: <b>'+a.id+'</b></p><div class="bt"><button class="p" data-b="100">Mua $100</button><button class="p" data-b="0.25">Mua 25%</button><button class="p" data-b="all">Mua hết</button><button data-b="sell">Bán hết</button></div>'}
+else if(tab=='shop'){I.forEach(i=>{const own=S.items[i.id],out=i.lim&&S.lim[i.id]<=0;h+='<div class="row"><div><b>'+i.n+'</b>'+(i.lim?' <span class="up">[LIMITED còn '+S.lim[i.id]+']</span>':'')+'<br><span class="m">'+i.t+'</span></div><div>'+(own?'<button data-a="sell:'+i.id+'">Bán '+fmt(i.p*.8)+'</button>':'<button class="p" data-buy="'+i.id+'"'+(S.cash<i.p||out?' disabled':'')+'>'+fmt(i.p)+'</button>')+'</div></div>'})}
+else if(tab=='life'){const late=S.day>S.rentDue;
+h+=S.home?(S.items.flat?'<div class="row"><span>Nhà: căn hộ của bạn</span></div>':'<div class="row"><span>Tiền nhà $120. Hạn: ngày '+S.rentDue+(late?' <b class="dn">(quá hạn, phạt 10%)</b>':'')+'<br><span class="m">Quá 1 tuần không trả sẽ bị đuổi</span></span><button class="p" data-a="rent">Trả</button></div>'):'<div class="row"><span class="dn"><b>Bạn đang ngủ gầm cầu.</b><br><span class="m">Chỉ còn điện thoại và laptop (nếu có)</span></span><button class="p" data-a="home">Thuê lại $300</button></div>';
+h+='<div class="row"><span>Tiền điện $25. Hạn: ngày '+S.elecDue+(S.out!==null&&S.home?' <b class="dn">(mất điện)</b>':'')+'</span><button class="p" data-a="elec">Trả</button></div>';
+h+='<div class="row"><span>Ăn uống $12. Đã '+(S.day-S.ate)+'/3 ngày chưa ăn<br><span class="m">Nhịn 3 ngày thì vào viện mất $800</span></span><button class="p" data-a="eat">Ăn</button></div>';
+h+='<div class="row"><span>Nợ thế chấp: <b>'+fmt(S.loan)+'</b><br><span class="m">Vay tối đa 50% giá đồ. Lãi 1% mỗi ngày</span></span><span><button data-a="borrow">Vay</button> <button data-a="repay">Trả nợ</button></span></div>';
+h+='<div class="bt"><button data-a="reset" style="margin-top:6px">Chơi lại từ đầu</button></div>'}
+else{h='<b>Top người giàu nhất</b>';const l=board.length?board:[{name:S.name,worth:nw()}];l.forEach((b,i)=>{h+='<div class="row"><span>#'+(i+1)+' '+esc(b.name)+'</span><b>'+fmt(b.worth)+'</b></div>'});if(!board.length)h+='<p class="m">Bảng xếp hạng chung cần đăng nhập để hiện.</p>'}
+p.innerHTML=h}
+document.addEventListener('click',e=>{const t=e.target.closest('button,[data-s]');if(!t||!S)return;const d=t.dataset;
+if(d.t){tab=d.t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b==t));render()}
+else if(d.c){cat=d.c;sel=A.find(a=>a.c==cat).id;render()}
+else if(d.s){sel=d.s;render()}
+else if(d.b)trade(d.b=='sell'?'sell':'buy',d.b=='all'?'all':+d.b);
+else if(d.buy)buy(d.buy);
+else if(d.a=='reset'){if(confirm2())return}
+else if(d.a)act(d.a)});
+let rc=0;function confirm2(){if(S.over||rc){localStorage.removeItem(KEY);S=fresh(S.name);rc=0;A.forEach(a=>{P[a.id]=a.p;H[a.id]=Array(60).fill(a.p)});say('Game mới. Chúc may mắn.');render();hud();return true}rc=1;say('Bấm Chơi lại lần nữa để xác nhận xoá tiến độ.');setTimeout(()=>rc=0,4000);return true}
+$('#mu').onclick=()=>{S.music=!S.music;music(S.music);$('#mu').classList.toggle('on',S.music)};
+function begin(){$('#start').style.display='none';hud();render();setInterval(tick,1000);setInterval(frame,80);setInterval(push,20000);net();pull();setInterval(pull,30000)}
+$('#go').onclick=()=>{S=fresh(($('#nm').value||'Quỹ của tôi').trim().slice(0,20));begin()};
+async function net(){try{if(typeof claude=='undefined')return;const u=await claude.use('user'),d=await claude.use('db');if(!u||!d)return;uid=await u.id();db=d;d.collection('board').onSnapshot(s=>{board=s.docs.map(x=>x.data()).filter(x=>x&&typeof x.worth=='number').sort((a,b)=>b.worth-a.worth).slice(0,10);if(tab=='top')render()})}catch(e){}}
+function push(){try{if(!db||!uid||S.over)return;const w=Math.round(nw());if(w==lastPush)return;lastPush=w;Promise.resolve(db.doc('board/'+uid).set({name:S.name,worth:w,ts:Date.now()})).catch(()=>{})}catch(e){}}
+function frame(){fr++;if(!S)return;const c=$('#sc'),g=c.getContext('2d');const R=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};const night=S.hour<6||S.hour>=19;
+if(S.home){R(0,0,160,72,night?'#3a1216':'#c62828');R(0,52,160,20,'#5d4037');R(112,8,30,22,'#fff');R(114,10,26,18,night?'#10204a':'#8ed1ff');if(night)R(132,13,4,4,'#fff3a0');else R(118,13,5,5,'#ffe066');R(20,46,80,5,'#8d6e63');R(24,51,4,14,'#6d4c41');R(92,51,4,14,'#6d4c41')}
+else{R(0,0,160,72,'#16213a');R(0,40,160,6,'#555');R(0,46,160,26,'#2b2b2b');R(20,18,6,28,'#444');R(130,18,6,28,'#444')}
+const bx=S.home?0:60,by=S.home?0:10;
+if(S.home){R(48,26,30,20,'#222');R(50,28,26,14,'#0b1020');R(60,42,6,4,'#333');const h=H[sel].slice(-26),mn=Math.min(...h),mx=Math.max(...h)||1,rg=(mx-mn)||1;h.forEach((v,i)=>R(50+i,28+Math.round(12-(v-mn)/rg*12),1,2,h[i]>=h[0]?'#4caf50':'#ef5350'));if(S.items.pc){R(82,34,10,12,'#444');R(84,36,4,2,'#0f0')}if(S.items.laptop)R(30,42,14,3,'#ccc')}
+R(36+bx,34+by,12,14,'#fff');R(41+bx,35+by,2,8,'#c62828');R(38+bx,24+by,8,8,'#f1c27d');R(38+bx,24+by,8,2,'#3e2723');R(40+bx,28+by,1,1,'#000');R(43+bx,28+by,1,1,'#000');
+R(46+bx,38+by+(typing>0?((fr>>1)&1)*2:0),8,3,'#f1c27d');if(typing>0)typing--;
+if(!S.home){R(56+bx,40+by,3,5,'#111')}
+const it=S.items;if(it.gold){R(104,62,10,4,'#ffd54f');R(106,58,10,4,'#ffca28')}if(it.bike){R(6,62,16,2,'#333');R(6,60,3,3,'#111');R(19,60,3,3,'#111')}if(it.flat)R(4,16,12,22,'#bbb');if(it.office)R(4,8,14,30,'#90a4ae');if(it.rolex)R(100,48,4,4,'#fdd835');if(it.car){R(122,56,30,8,'#42a5f5');R(128,50,18,6,'#90caf9');R(126,63,5,4,'#111');R(144,63,5,4,'#111')}if(it.super){R(116,60,40,6,'#e53935');R(126,56,18,4,'#ef9a9a');R(120,65,6,4,'#111');R(146,65,6,4,'#111')}
+if(S.home&&S.out!==null)R(0,0,160,72,'rgba(0,0,0,.5)');
+g.font='8px monospace';fl=fl.filter(f=>f.y>-8);fl.forEach(f=>{f.y-=.8;g.fillStyle=f.g?'#66ff66':'#ff7777';g.fillText(f.s,f.x,f.y)});
+cf=cf.filter(p=>p.t>0);cf.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.t--;R(p.x,p.y,2,2,p.c)});
+const k=$('#ch'),x=k.getContext('2d'),h=H[sel],mn=Math.min(...h),mx=Math.max(...h),rg=(mx-mn)||1,up=h[h.length-1]>=h[0];x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--panel')||'#fff';x.fillRect(0,0,320,64);x.strokeStyle=up?'#43a047':'#e53935';x.lineWidth=2;x.beginPath();h.forEach((v,i)=>{const px=i*320/59,py=58-(v-mn)/rg*52;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
+if(load())begin();
+</script>
+</body>
+</html>
