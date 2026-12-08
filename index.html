@@ -1,162 +1,152 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <title>Trader Simulator</title>
-<meta name="claude:search" content="Trader Simulator is a pixel-art idle game. You start with 1000 dollars, trade simulated stocks, crypto, forex and futures, pay rent, power and food, buy a laptop, car or office, and climb a leaderboard. Looks like a red and white retro game, similar to Tuber Simulator.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff7f3;--panel:#fff;--ink:#2a1214;--red:#d32f2f;--mut:#7a5a5c;--up:#2e7d32;--dn:#c62828;--sh:#2a1214;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c0e10;--panel:#2a1517;--ink:#fbeceb;--red:#ef5350;--mut:#c9a3a5;--up:#66bb6a;--dn:#ef5350;--sh:#000;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#1c0e10;--panel:#2a1517;--ink:#fbeceb;--red:#ef5350;--mut:#c9a3a5;--up:#66bb6a;--dn:#ef5350;--sh:#000;color-scheme:dark}
-html,body{margin:0;background:var(--bg);color:var(--ink);font:13px/1.4 "Courier New",monospace}
-.w{max-width:560px;margin:0 auto;padding:8px}
-h1,button,.tt{font-family:"Press Start 2P","Courier New",monospace}
-h1{font-size:14px;margin:4px 0;color:var(--red)}
-.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.st{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:6px 0}
-.st div,.box{background:var(--panel);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--sh);padding:5px 6px}
-.st small{display:block;color:var(--mut);font-size:11px}
-.st b{font-size:14px}
-canvas{display:block;width:100%;image-rendering:pixelated;border:3px solid var(--ink);box-sizing:border-box;background:#000}
-#ch{height:64px;margin-top:6px;image-rendering:auto}
-#nw{background:var(--red);color:#fff;font-size:12px;padding:5px 8px;margin:6px 0;border:3px solid var(--ink);min-height:18px}
-.tabs{display:flex;gap:4px;margin:6px 0}
-button{font-size:9px;padding:8px 6px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);box-shadow:2px 2px 0 var(--sh);cursor:pointer}
-button:active{transform:translate(2px,2px);box-shadow:none}
-button.on,button.p{background:var(--red);color:#fff}
-button:disabled{opacity:.4}
-.tabs button{flex:1}
-.row{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;border-bottom:2px dashed var(--mut)}
-.row:last-child{border:0}
-.bt{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
-.up{color:var(--up)}.dn{color:var(--dn)}.m{color:var(--mut)}
-input{font:inherit;padding:8px;border:3px solid var(--ink);background:var(--panel);color:var(--ink);width:100%;box-sizing:border-box}
-#start{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
-#start .box{max-width:360px;width:100%}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d1433;font-family:'Press Start 2P',monospace;color:#fff;color-scheme:dark}
+#app{max-width:480px;margin:0 auto;height:100dvh;display:flex;flex-direction:column;background:#1a1238;overflow:hidden;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+button,input{font-family:inherit}button{cursor:pointer;color:#fff}button:active{transform:translateY(2px)}
+.bd{border:3px solid #1b1030;border-radius:4px}
+#top{flex:none;height:76px;display:flex;gap:6px;padding:6px 6px 0;background:#0d1433}
+#cash{width:88px;height:60px;background:linear-gradient(#ffca28,#ffa000);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#1b1030;font-size:10px}
+#mid{flex:1;min-width:0;height:60px;background:#1f3a7a;border-color:#5b86d6;padding:5px 8px;display:flex;flex-direction:column;justify-content:space-between}
+#avb{width:64px;padding:0;background:none;border:0;display:flex;flex-direction:column}
+#avb .f{height:60px;background:#1f3a7a;border-color:#5b86d6;display:flex;align-items:center;justify-content:center}
+#rk{height:16px;background:#000;color:#ffca28;font-size:8px;display:flex;align-items:center;justify-content:center}
+#clk{flex:none;height:24px;background:#0d1433;color:#c9d6ff;font-size:8px;display:flex;align-items:center;justify-content:center;white-space:nowrap}
+#stage{position:relative;flex:1;overflow:hidden}
+#sc{position:absolute;inset:0;width:100%;height:100%}
+.nws{display:inline-block;padding-left:100%;animation:mq 16s linear infinite}@keyframes mq{to{transform:translateX(-100%)}}
+#ts{position:absolute;left:12px;right:12px;bottom:58px;background:#0d1433;border:3px solid #ffca28;padding:8px;font-size:8px;line-height:1.5;display:none}
+#xpw{position:absolute;left:12px;right:12px;bottom:12px;font-size:8px}
+#xpb{height:12px;background:#0d1433;border:3px solid #1b1030}#xp{height:100%;background:#ffca28;width:0}
+.fl{position:absolute;left:44%;top:30%;font-size:11px;text-shadow:2px 2px 0 #1b1030;animation:up 1.3s forwards;pointer-events:none}@keyframes up{to{transform:translateY(-60px);opacity:0}}
+#mu{position:absolute;left:12px;top:12px;width:44px;height:44px;padding:0;background:#1f3a7a;display:flex;align-items:center;justify-content:center}
+#sw{position:absolute;inset:0;display:none}#ov{position:absolute;inset:0;background:rgba(13,20,51,.6)}
+#sh{position:absolute;left:0;right:0;bottom:0;max-height:78%;overflow-y:auto;padding:10px 12px 14px;background:#14224d;border-top:4px solid #5b86d6;border-radius:12px 12px 0 0;display:flex;flex-direction:column;gap:8px}
+.hd{display:flex;justify-content:space-between;align-items:center;color:#ffca28;font-size:11px}.mu{font-size:8px;color:#9fb4e8;line-height:1.6}
+.sr{display:flex;align-items:center;gap:8px;height:44px;padding:0 10px;border:3px solid #5b86d6;background:#0d1433}
+.sr input{flex:1;min-width:0;border:0;background:transparent;color:#fff;font-size:12px;outline:none}
+.rw{display:flex;gap:6px}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:52px;padding:6px 8px;border-bottom:2px solid #1f3a7a;font-size:10px;text-align:left;background:none;border-top:0;border-left:0;border-right:0;width:100%}
+.row.on{border:3px solid #ffca28;background:#1f3a7a}.row b{font-size:11px}
+.ch{flex:1;height:38px;border:3px solid #5b86d6;background:#0d1433;font-size:9px}.ch.on{background:#ffca28;color:#1b1030}
+.bs{flex:1;height:48px;font-size:11px;border:3px solid #1b1030;border-radius:4px}.g{background:#2e7d32}.r{background:#c62828}
+.sb{height:38px;padding:0 10px;border:3px solid #1b1030;border-radius:4px;background:#e65100;font-size:9px;flex:none}.sb:disabled{opacity:.4}
+.up{color:#7cf29a}.dn{color:#ff8a80}
+#nav{flex:none;height:98px;padding:12px 8px;background:#1f3a7a;border-top:4px solid #5b86d6;display:flex;gap:8px}
+#nav button{position:relative;flex:1;height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:8px;padding:0;text-shadow:1px 1px 0 #1b1030}
+#bd{position:absolute;top:-8px;right:-6px;width:20px;height:20px;border-radius:10px;background:#c62828;border:2px solid #1b1030;font-size:9px;display:none;align-items:center;justify-content:center}
+#st{position:fixed;inset:0;background:#1a1238;display:flex;align-items:center;justify-content:center;padding:20px;z-index:5}
+#st div{max-width:360px;width:100%;background:#14224d;border:3px solid #5b86d6;padding:16px;font-size:10px;line-height:1.7}
+#st input{width:100%;height:44px;margin:12px 0;padding:0 10px;background:#0d1433;border:3px solid #5b86d6;color:#fff;font-size:12px}
 </style>
 </head>
 <body>
-<div id="start"><div class="box"><h1>TRADER SIMULATOR</h1><p>Bạn có 1.000 USD. Đặt tên quỹ của bạn rồi bắt đầu giao dịch. Giá BTC, ETH và 3 cổ phiếu là giá thật khi có server, còn lại là mô phỏng.</p><input id="nm" maxlength="20" placeholder="Tên quỹ của bạn"><div class="bt"><button class="p" id="go">Bắt đầu</button></div></div></div>
-<div class="w">
-<div class="top"><h1>TRADER SIM</h1><div><span class="tt" id="lv" style="font-size:9px"></span> <button id="mu">Nhạc</button></div></div>
-<div class="st"><div><small>Tiền mặt</small><b id="cs"></b></div><div><small>Tài sản ròng</small><b id="wo"></b></div><div><small id="tm"></small><b id="op"></b></div></div>
-<canvas id="sc" width="160" height="72"></canvas>
-<div id="nw">Chào mừng đến sàn giao dịch.</div>
-<div class="tabs"><button data-t="trade" class="on">Giao dịch</button><button data-t="shop">Cửa hàng</button><button data-t="life">Cuộc sống</button><button data-t="top">Top</button></div>
-<div class="box" id="pn"></div>
-<canvas id="ch" width="320" height="64"></canvas>
-<p class="m" style="font-size:11px">Cổ phiếu và futures chỉ giao dịch từ thứ 2 đến thứ 6, 9h đến 17h (giờ trong game). Crypto và forex mở cả ngày. 1 giờ trong game bằng 1 giây.</p>
+<div id="st"><div><b style="color:#ffca28;font-size:12px">TRADER SIMULATOR</b><p>You start with $1,000. Name your fund and start trading. Some prices are live, the rest are simulated.</p><input id="nm" maxlength="20" placeholder="Fund name" aria-label="Fund name"><button class="bs g" id="go" style="width:100%">START</button></div></div>
+<div id="app">
+<div id="top">
+<div id="cash" class="bd"><svg width="44" height="30" viewBox="0 0 22 15" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="3" width="18" height="11" fill="#1b1030"/><rect x="1" y="4" width="16" height="9" fill="#43a047"/><rect x="3" y="6" width="12" height="5" fill="#a5d6a7"/><rect x="8" y="7" width="2" height="3" fill="#1b5e20"/><rect x="15" y="0" width="7" height="7" fill="#1b1030"/><rect x="16" y="1" width="5" height="5" fill="#7cf29a"/><rect x="18" y="2" width="1" height="3" fill="#1b1030"/><rect x="17" y="3" width="3" height="1" fill="#1b1030"/></svg><b id="cs"></b></div>
+<div id="mid" class="bd"><div style="display:flex;align-items:center;gap:8px;font-size:12px"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3,17 9,11 13,15 21,6" fill="none" stroke="#7cf29a" stroke-width="3"/></svg><b id="nw"></b></div><div style="display:flex;align-items:center;gap:6px;font-size:8px;white-space:nowrap;overflow:hidden"><span style="background:#ffca28;color:#1b1030;padding:2px 4px;flex:none">NEWS</span><span style="overflow:hidden;flex:1"><span class="nws" id="nws">Welcome to the trading floor</span></span></div></div>
+<button id="avb" data-t="me" aria-label="Profile and leaderboard"><div class="f bd"><svg width="48" height="48" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><rect x="0" y="0" width="12" height="12" fill="#1f3a7a"/><rect x="3" y="3" width="6" height="6" fill="#f8d2ad"/><rect x="2" y="2" width="8" height="2" fill="#e0522a"/><rect x="2" y="4" width="1" height="4" fill="#e0522a"/><rect x="9" y="4" width="1" height="4" fill="#e0522a"/><rect x="4" y="5" width="1" height="1" fill="#2bb3a3"/><rect x="7" y="5" width="1" height="1" fill="#2bb3a3"/><rect x="3" y="7" width="1" height="1" fill="#8d4b3b"/><rect x="4" y="7" width="4" height="1" fill="#fff"/><rect x="2" y="10" width="8" height="2" fill="#3f7fd0"/></svg></div><div id="rk"></div></button>
+</div>
+<div id="clk"></div>
+<div id="stage"><svg id="sc" viewBox="0 0 390 646" shape-rendering="crispEdges" role="img" aria-label="Pixel trader at a desk with a live chart on the monitor"><rect width="390" height="646" fill="#1a1238"/><polygon points="195,350 233,369 195,388 157,369" fill="#e8b98a" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="157,369 195,388 157,407 119,388" fill="#f4cfa6" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="119,388 157,407 119,426 81,407" fill="#e8b98a" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="81,407 119,426 81,445 43,426" fill="#f4cfa6" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="43,426 81,445 43,464 5,445" fill="#e8b98a" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="233,369 271,388 233,407 195,388" fill="#f4cfa6" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="195,388 233,407 195,426 157,407" fill="#e8b98a" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="157,407 195,426 157,445 119,426" fill="#f4cfa6" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="119,426 157,445 119,464 81,445" fill="#e8b98a" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="81,445 119,464 81,483 43,464" fill="#f4cfa6" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="271,388 309,407 271,426 233,407" fill="#e8b98a" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="233,407 271,426 233,445 195,426" fill="#f4cfa6" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="195,426 233,445 195,464 157,445" fill="#e8b98a" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="157,445 195,464 157,483 119,464" fill="#f4cfa6" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="119,464 157,483 119,502 81,483" fill="#e8b98a" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="309,407 347,426 309,445 271,426" fill="#f4cfa6" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="271,426 309,445 271,464 233,445" fill="#e8b98a" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="233,445 271,464 233,483 195,464" fill="#f4cfa6" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="195,464 233,483 195,502 157,483" fill="#e8b98a" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="157,483 195,502 157,521 119,502" fill="#f4cfa6" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="347,426 385,445 347,464 309,445" fill="#e8b98a" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="309,445 347,464 309,483 271,464" fill="#f4cfa6" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="271,464 309,483 271,502 233,483" fill="#e8b98a" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="233,483 271,502 233,521 195,502" fill="#f4cfa6" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="195,502 233,521 195,540 157,521" fill="#e8b98a" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="195,350 5,445 5,265 195,170" fill="#8f7fc4" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="195,350 385,445 385,265 195,170" fill="#7a6bb0" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="195,350 5,445 5,433 195,338" fill="#5e4f98" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="195,350 385,445 385,433 195,338" fill="#4d3f84" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="293.8,319.4 354.6,349.8 354.6,279.8 293.8,249.4" fill="#8ed1ff" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="324.2,334.6 324.2,264.6 326.1,265.6 326.1,335.6" fill="#fff" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="145.6,284.7 100.0,307.5 100.0,247.5 145.6,224.7" fill="#ffd54f" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="134.2,275.4 111.4,286.8 111.4,256.8 134.2,245.4" fill="#d32f2f" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="138.0,427.9 236.8,477.3 168.4,511.5 69.6,462.1" fill="#c62828" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="328.0,446.9 347.0,456.4 347.0,434.4 328.0,424.9" fill="#9c4623" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="366.0,446.9 347.0,456.4 347.0,434.4 366.0,424.9" fill="#b5562c" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="347.0,415.4 366.0,424.9 347.0,434.4 328.0,424.9" fill="#d9774a" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="347.0,424.9 339.4,359.8 347.0,385.0" fill="#43a047" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="347.0,424.9 373.6,378.7 350.8,386.9" fill="#66bb6a" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="347.0,424.9 347.0,360.9 347.0,391.2" fill="#2e7d32" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="122.8,389.9 153.2,405.1 153.2,379.1 122.8,363.9" fill="#5e3da0" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="183.6,389.9 153.2,405.1 153.2,379.1 183.6,363.9" fill="#6a45b0" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="153.2,348.7 183.6,363.9 153.2,379.1 122.8,363.9" fill="#9575cd" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="132.3,362.9 153.2,373.4 153.2,343.4 132.3,332.9" fill="#3f7fd0" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="174.1,362.9 153.2,373.4 153.2,343.4 174.1,332.9" fill="#2f62ad" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="153.2,322.5 174.1,332.9 153.2,343.4 132.3,332.9" fill="#4f94e8" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="136.1,332.9 155.1,342.4 155.1,316.4 136.1,306.9" fill="#d49a6d" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="174.1,332.9 155.1,342.4 155.1,316.4 174.1,306.9" fill="#e0aa7c" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="155.1,297.4 174.1,306.9 155.1,316.4 136.1,306.9" fill="#f8d2ad" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="132.3,308.9 155.1,320.4 155.1,311.4 132.3,299.9" fill="#e0522a" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="177.9,308.9 155.1,320.4 155.1,311.4 177.9,299.9" fill="#c2441f" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="155.1,288.6 177.9,299.9 155.1,311.4 132.3,299.9" fill="#f2704a" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="171.1,324.5 167.3,326.4 167.3,321.4 171.1,319.5" fill="#1b1030" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="162.7,328.6 158.9,330.6 158.9,325.6 162.7,323.6" fill="#1b1030" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="170.3,332.9 158.9,338.6 158.9,335.6 170.3,329.9" fill="#8d4b3b" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polygon points="141.8,414.6 255.8,471.6 255.8,427.6 141.8,370.6" fill="#c9824f" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="309,445 255.8,471.6 255.8,427.6 309,401" fill="#b86d3a" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="195,344 309,401 255.8,427.6 141.8,370.6" fill="#e0925c" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="206.4,383.9 236.8,399.1 236.8,369.1 206.4,353.9" fill="#444" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="263.4,385.8 236.8,399.1 236.8,369.1 263.4,355.8" fill="#333" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="233.0,340.6 263.4,355.8 236.8,369.1 206.4,353.9" fill="#555" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="210.2,379.8 233.0,391.2 233.0,371.2 210.2,359.8" fill="#0b1020" stroke="#1b1030" stroke-width="1" stroke-linejoin="round"/><polyline id="ln" points="" fill="none" stroke="#7cf29a" stroke-width="3"/><polygon points="189.3,392.5 219.7,407.6 219.7,404.6 189.3,389.5" fill="#ddd" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="233.0,401.0 219.7,407.6 219.7,404.6 233.0,398.0" fill="#bbb" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="202.6,382.8 233.0,398.0 219.7,404.6 189.3,389.5" fill="#fff" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="252.0,402.9 271.0,412.4 271.0,400.4 252.0,390.9" fill="#23863f" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="293.8,401.0 271.0,412.4 271.0,400.4 293.8,389.0" fill="#2e9e4f" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="274.8,379.5 293.8,389.0 271.0,400.4 252.0,390.9" fill="#55c878" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="259.6,390.9 271.0,396.6 271.0,388.6 259.6,382.9" fill="#23863f" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="286.2,389.0 271.0,396.6 271.0,388.6 286.2,381.0" fill="#2e9e4f" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="274.8,375.3 286.2,381.0 271.0,388.6 259.6,382.9" fill="#55c878" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="155.1,354.4 200.7,377.1 200.7,371.1 155.1,348.4" fill="#d49a6d" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="208.3,373.4 200.7,377.1 200.7,371.1 208.3,367.4" fill="#e0aa7c" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="162.7,344.6 208.3,367.4 200.7,371.1 155.1,348.4" fill="#f8d2ad" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="84.8,446.9 111.4,460.2 111.4,440.2 84.8,426.9" fill="#23863f" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="138.0,446.9 111.4,460.2 111.4,440.2 138.0,426.9" fill="#2e9e4f" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="111.4,413.6 138.0,426.9 111.4,440.2 84.8,426.9" fill="#55c878" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="168.4,477.3 206.4,496.3 206.4,480.3 168.4,461.3" fill="#e0a800" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="233.0,483.0 206.4,496.3 206.4,480.3 233.0,467.0" fill="#ffca28" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="195.0,448.0 233.0,467.0 206.4,480.3 168.4,461.3" fill="#ffe57f" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="179.8,463.2 202.6,474.6 202.6,460.6 179.8,449.2" fill="#e0a800" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="221.6,465.1 202.6,474.6 202.6,460.6 221.6,451.1" fill="#ffca28" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><polygon points="198.8,439.7 221.6,451.1 202.6,460.6 179.8,449.2" fill="#ffe57f" stroke="#1b1030" stroke-width="2" stroke-linejoin="round"/><ellipse cx="141.8" cy="460.2" rx="8" ry="4" fill="#ffd54f" stroke="#1b1030" stroke-width="2"/><ellipse cx="141.8" cy="475.4" rx="8" ry="4" fill="#ffd54f" stroke="#1b1030" stroke-width="2"/><ellipse cx="225.4" cy="498.2" rx="8" ry="4" fill="#ffd54f" stroke="#1b1030" stroke-width="2"/></svg>
+<button id="mu" class="bd" aria-label="Music on or off"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><circle cx="7" cy="18" r="3" fill="#fff"/><circle cx="17" cy="16" r="3" fill="#fff"/></svg></button>
+<div id="ts"></div>
+<div id="xpw"><div style="display:flex;justify-content:space-between;margin-bottom:5px"><span id="xl"></span><span id="xv"></span></div><div id="xpb"><div id="xp"></div></div></div>
+<div id="sw"><div id="ov" data-x="1"></div><div id="sh"></div></div>
+</div>
+<div id="nav">
+<button class="bd" data-t="trade" style="background:linear-gradient(#ffa726,#bf360c)"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3,17 9,11 13,15 21,6" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/><polyline points="15,6 21,6 21,12" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>TRADE</button>
+<button class="bd" data-t="shop" style="background:linear-gradient(#ab47bc,#6a1b9a)"><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6zM9 8a3 3 0 016 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>SHOP</button>
+<button class="bd" data-t="life" style="background:linear-gradient(#29b6f6,#01579b)"><span id="bd"></span><svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 017-2.5A4 4 0 0119 10c0 5.6-7 10-7 10z" fill="none" stroke="#fff" stroke-width="2.5" stroke-linejoin="round"/></svg>LIFE</button>
+</div>
 </div>
 <script>
-const $=s=>document.querySelector(s),KEY='trader-sim-v1';
-const A=[
-{id:'AAPL',n:'AAPL Apple',c:'Cổ phiếu',p:190,v:.006},{id:'TSLA',n:'TSLA Tesla',c:'Cổ phiếu',p:240,v:.012},{id:'NVDA',n:'NVDA Nvidia',c:'Cổ phiếu',p:480,v:.011},
-{id:'BTC',n:'BTC Bitcoin',c:'Crypto',p:42000,v:.013},{id:'ETH',n:'ETH Ethereum',c:'Crypto',p:2300,v:.015},
-{id:'EUR',n:'EUR/USD',c:'Forex',p:1.08,v:.002},{id:'GOLD',n:'Vàng (futures)',c:'Futures',p:2050,v:.004},{id:'OIL',n:'Dầu WTI (futures)',c:'Futures',p:78,v:.009}];
-const CATS=['Cổ phiếu','Crypto','Forex','Futures'];
-const I=[
-{id:'laptop',n:'Laptop cũ',p:500,t:'Phí giao dịch 0,6%. Mang theo được khi hết nhà'},
-{id:'pc',n:'Máy tính xịn',p:4000,t:'Phí giao dịch 0,2%'},
-{id:'gold',n:'Vàng miếng',p:900,t:'Dễ thế chấp'},
-{id:'bike',n:'Xe máy',p:1800,t:'Trang trí và thế chấp'},
-{id:'car',n:'Ô tô',p:22000,t:'Trang trí và thế chấp'},
-{id:'rolex',n:'Đồng hồ Limited',p:15000,t:'Hàng giới hạn',lim:1},
-{id:'flat',n:'Căn hộ',p:90000,t:'Hết tiền thuê nhà'},
-{id:'office',n:'Văn phòng công ty',p:250000,t:'Mở quỹ cho người chơi khác (sắp có)'},
-{id:'super',n:'Siêu xe Limited',p:300000,t:'Hàng giới hạn',lim:1}];
-const TITLES=['Thực tập','Tập sự','Trader','Chuyên gia','Triệu phú','Ông trùm'],TH=[2e3,2e4,2e5,2e6,2e7];
-const NEWS=[['Fed giữ nguyên lãi suất, cổ phiếu nhích lên','Cổ phiếu',.02],['Tesla thu hồi hàng loạt xe','TSLA',-.06],['Nvidia ra chip AI mới','NVDA',.07],['Bitcoin ETF được duyệt','BTC',.08],['Sàn crypto bị hack','Crypto',-.07],['OPEC cắt giảm sản lượng dầu','OIL',.06],['Lạm phát tăng, vàng được săn đón','GOLD',.04],['USD mạnh lên','EUR',-.015]];
-let LIVE={},LN=[],S,P={},H={},sel='AAPL',tab='trade',cat='Cổ phiếu',typing=0,fl=[],cf=[],fr=0,uid=null,db=null,board=[],lastPush=0,ac=null,mus=null,ni=0;
+const $=s=>document.querySelector(s),KEY='trader-sim-v2';
+const A=[['AAPL','Apple','Stock',190,.006],['TSLA','Tesla','Stock',240,.012],['NVDA','Nvidia','Stock',480,.011],['GOOGL','Alphabet','Stock',138,.007],['MSFT','Microsoft','Stock',370,.006],['AMZN','Amazon','Stock',150,.008],['META','Meta','Stock',330,.009],
+['BTC','Bitcoin','Crypto',42000,.013],['ETH','Ethereum','Crypto',2300,.015],['SOL','Solana','Crypto',98,.02],['XRP','XRP','Crypto',.62,.02],
+['EURUSD','EUR/USD','Forex',1.08,.002],['GOLD','Gold','Futures',2050,.004],['SILVER','Silver','Futures',24,.007],['OIL','Crude Oil','Futures',78,.009]].map(a=>({id:a[0],n:a[1],t:a[2],p:a[3],v:a[4]}));
+const I=[{id:'laptop',n:'Old laptop',p:500,t:'Fee 0.6%. Take it with you if you lose your home'},{id:'pc',n:'Pro PC',p:4000,t:'Fee 0.2%'},{id:'gold',n:'Gold bar',p:900,t:'Good collateral'},{id:'bike',n:'Motorbike',p:1800,t:'Decoration and collateral'},{id:'car',n:'Car',p:22000,t:'Decoration and collateral'},{id:'rolex',n:'Limited watch',p:15000,t:'Limited edition',lim:1},{id:'flat',n:'Apartment',p:90000,t:'No more rent'},{id:'office',n:'Company office',p:250000,t:'Open a fund (coming soon)'},{id:'super',n:'Limited supercar',p:300000,t:'Limited edition',lim:1}];
+const TITLES=['Intern','Rookie','Trader','Expert','Millionaire','Tycoon'],TH=[2e3,2e4,2e5,2e6,2e7];
+const NEWS=[['Fed holds rates, stocks edge up','Stock',.02],['Tesla recalls cars','TSLA',-.06],['Nvidia unveils new AI chip','NVDA',.07],['Bitcoin ETF approved','BTC',.08],['Crypto exchange hacked','Crypto',-.07],['OPEC cuts oil output','OIL',.06],['Inflation rises, gold in demand','GOLD',.04],['Dollar strengthens','EURUSD',-.015]];
+let LIVE={},LN=[],S,P={},H={},sel='BTC',tab=null,q='',board=[],uid=null,db=null,ac=null,mus=null,ni=0,lastPush=0,tt=0;
 const fmt=n=>(n<0?'-$':'$')+Math.abs(n).toLocaleString('en-US',{maximumFractionDigits:Math.abs(n)<100?2:0});
+const fmtc=n=>{const a=Math.abs(n),s=n<0?'-$':'$';return a>=1e9?s+(a/1e9).toFixed(2)+'B':a>=1e6?s+(a/1e6).toFixed(2)+'M':a>=1e5?s+Math.round(a/1e3)+'K':s+Math.round(a).toLocaleString('en-US')};
+const fp=n=>n<10?'$'+n.toFixed(4):fmt(n);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const fresh=name=>({name,cash:1000,day:0,hour:8,items:{},hold:{},cost:{},loan:0,rentDue:7,elecDue:3,out:null,ate:0,home:true,lvl:0,lim:{rolex:3,super:1},over:false,music:false});
+const fresh=name=>({name,cash:1000,day:0,items:{},hold:{},cost:{},loan:0,rentDue:7,elecDue:3,out:null,ate:0,home:true,lvl:0,lim:{rolex:3,super:1},over:false,amt:'100',music:false,hr:0});
 A.forEach(a=>{P[a.id]=a.p;H[a.id]=Array(60).fill(a.p)});
-const say=t=>{$('#nw').textContent=t};
-const open=a=>a.c=='Crypto'||a.c=='Forex'||(S.day%7<5&&S.hour>=9&&S.hour<17);
-const dead=()=>S.out!==null&&S.day-S.out>=1;
-const powered=()=>S.home&&S.out===null;
+function say(t){const e=$('#ts');e.textContent=t;e.style.display='block';clearTimeout(tt);tt=setTimeout(()=>e.style.display='none',3800)}
+function news(t){$('#nws').textContent=t}
+function et(){const d=new Date(),f=o=>new Intl.DateTimeFormat('en-US',Object.assign({timeZone:'America/New_York'},o)).format(d);return{day:f({weekday:'short'}),date:f({month:'short',day:'numeric',year:'numeric'}),time:f({hour:'numeric',minute:'2-digit',hour12:true}),h:+f({hour:'2-digit',hour12:false})%24,m:+f({minute:'2-digit'})}}
+function mkt(){const e=et(),t=e.h*60+e.m;return e.day!='Sat'&&e.day!='Sun'&&t>=570&&t<960}
+const open=a=>a.t=='Crypto'||(a.t=='Forex'?!['Sat','Sun'].includes(et().day):mkt());
+const dead=()=>S.out!==null&&S.day-S.out>=1,powered=()=>S.home&&S.out===null;
 const rate=()=>powered()?(S.items.pc?.002:S.items.laptop?.006:.015):(S.items.laptop?.012:.03);
-const iv=()=>I.reduce((s,i)=>s+(S.items[i.id]?i.p:0),0);
-const hv=()=>Object.keys(S.hold).reduce((s,k)=>s+S.hold[k]*P[k],0);
-const nw=()=>S.cash+hv()+iv()*.8-S.loan;
-function snd(k){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=k;g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}catch(e){}}
-function music(on){clearInterval(mus);mus=null;if(on){const n=[262,330,392,523,392,330,294,392];let i=0;mus=setInterval(()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=n[i++%8];g.gain.value=.03;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.3);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}catch(e){}},320)}}
-function pop(v){fl.push({x:60+Math.random()*50,y:28,s:(v>=0?'+':'')+fmt(v),g:v>=0});snd(v>=0?1320:220)}
-function burst(){for(let i=0;i<60;i++)cf.push({x:80,y:30,vx:(Math.random()-.5)*3,vy:-Math.random()*3-1,c:['#ffd54f','#ef5350','#fff','#4caf50'][i%4],t:60})}
+const iv=()=>I.reduce((s,i)=>s+(S.items[i.id]?i.p:0),0),hv=()=>Object.keys(S.hold).reduce((s,k)=>s+S.hold[k]*P[k],0),nw=()=>S.cash+hv()+iv()*.8-S.loan;
+function snd(k){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='square';o.frequency.value=k;g.gain.value=.05;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.25);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.25)}catch(e){}}
+function music(on){clearInterval(mus);mus=null;if(on){const n=[262,330,392,523,392,330,294,392];let i=0;mus=setInterval(()=>{try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.type='triangle';o.frequency.value=n[i++%8];g.gain.value=.03;g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.3);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+.3)}catch(e){}},320)}}
+function pop(v){const e=document.createElement('div');e.className='fl';e.textContent=(v>=0?'+':'')+fmt(v);e.style.color=v>=0?'#7cf29a':'#ff8a80';$('#stage').appendChild(e);setTimeout(()=>e.remove(),1400);snd(v>=0?1320:220)}
 function save(){try{localStorage.setItem(KEY,JSON.stringify({S,P,H}))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.S){S=d.S;P=d.P;H=d.H;return true}}catch(e){}return false}
-function trade(k,x){const a=A.find(t=>t.id==sel);if(S.over)return;if(dead())return say('Điện thoại hết pin. Cần có điện để giao dịch.');if(!open(a))return say('Thị trường đang đóng cửa.');
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.S){S=d.S;P=d.P;H=d.H;A.forEach(a=>{if(!P[a.id]){P[a.id]=a.p;H[a.id]=Array(60).fill(a.p)}});return true}}catch(e){}return false}
+function trade(k){const a=A.find(t=>t.id==sel);if(dead())return say('Phone battery is dead. You need power to trade.');if(!open(a))return say(a.id+' is closed right now. Crypto trades 24/7.');
 const r=rate(),p=P[sel];
-if(k=='buy'){let amt=x=='all'?S.cash:x<=1?S.cash*x:x;amt=Math.min(amt,S.cash);if(amt<1)return say('Không đủ tiền mặt.');S.cash-=amt;S.hold[sel]=(S.hold[sel]||0)+amt*(1-r)/p;S.cost[sel]=(S.cost[sel]||0)+amt;say('Đã mua '+fmt(amt)+' '+a.id+'. Phí '+(r*100).toFixed(1)+'%.');typing=12;snd(520)}
-else{const u=S.hold[sel]||0;if(!u)return say('Bạn chưa có '+a.id+' để bán.');const got=u*p*(1-r),c=S.cost[sel]||0;S.cash+=got;delete S.hold[sel];delete S.cost[sel];pop(got-c);say('Đã bán '+a.id+', nhận '+fmt(got)+'.');typing=12}
-render();hud()}
-function buy(id){const i=I.find(t=>t.id==id);if(S.items[id])return;if(S.cash<i.p)return say('Không đủ tiền mua '+i.n+'.');if(i.lim&&S.lim[id]<=0)return say(i.n+' đã hết hàng.');S.cash-=i.p;S.items[id]=1;if(i.lim)S.lim[id]--;if(id=='flat'){S.rentDue=1e9}snd(660);burst();say('Đã mua '+i.n+'.');render();hud()}
-function evict(){let g=0;I.forEach(i=>{if(S.items[i.id]&&i.id!='laptop'){g+=i.p*.3;delete S.items[i.id]}});S.cash+=g;S.home=false;S.out=S.day;say('Bạn bị đuổi khỏi nhà. Đồ đạc bị thanh lý 30%, nhận '+fmt(g)+'. Giờ chỉ còn điện thoại.')}
+if(k=='buy'){const x=S.amt=='all'?'all':+S.amt;let m=x=='all'?S.cash:x<=1?S.cash*x:x;m=Math.min(m,S.cash);if(m<1)return say('Not enough cash.');S.cash-=m;S.hold[sel]=(S.hold[sel]||0)+m*(1-r)/p;S.cost[sel]=(S.cost[sel]||0)+m;say('Bought '+fmt(m)+' of '+a.id+'. Fee '+(r*100).toFixed(1)+'%.');snd(520)}
+else{const u=S.hold[sel]||0;if(!u)return say('You do not own any '+a.id+'.');const got=u*p*(1-r),c=S.cost[sel]||0;S.cash+=got;delete S.hold[sel];delete S.cost[sel];pop(got-c);say('Sold '+a.id+' for '+fmt(got)+'.')}
+refresh();hud()}
+function buy(id){const i=I.find(t=>t.id==id);if(S.items[id])return;if(S.cash<i.p)return say('Not enough cash for '+i.n+'.');if(i.lim&&S.lim[id]<=0)return say(i.n+' is sold out.');S.cash-=i.p;S.items[id]=1;if(i.lim)S.lim[id]--;if(id=='flat')S.rentDue=1e9;snd(660);say('You bought: '+i.n+'.');refresh();hud()}
+function evict(){let g=0;I.forEach(i=>{if(S.items[i.id]&&i.id!='laptop'){g+=i.p*.3;delete S.items[i.id]}});S.cash+=g;S.home=false;S.out=S.day;say('You were evicted. Your stuff sold at 30% for '+fmt(g)+'. Only your phone is left.')}
 function act(a){
-if(a=='rent'){const c=S.day>S.rentDue?132:120;if(S.cash<c)return say('Không đủ tiền nhà.');S.cash-=c;S.rentDue=Math.max(S.rentDue,S.day)+7;say('Đã trả tiền nhà '+fmt(c)+'.')}
-else if(a=='home'){if(S.cash<300)return say('Cần 300 USD tiền cọc.');S.cash-=300;S.home=true;S.out=null;S.rentDue=S.day+7;say('Đã thuê lại nhà.')}
-else if(a=='elec'){if(S.cash<25)return say('Không đủ tiền điện.');S.cash-=25;S.elecDue=Math.max(S.elecDue,S.day)+3;S.out=S.home?null:S.out;say('Đã trả tiền điện.')}
-else if(a=='eat'){if(S.cash<12)return say('Không đủ tiền ăn.');S.cash-=12;S.ate=S.day;say('Đã ăn một bữa.')}
-else if(a=='borrow'){const m=Math.floor(iv()*.5-S.loan);if(m<=0)return say('Không còn hạn mức thế chấp.');S.loan+=m;S.cash+=m;say('Đã vay '+fmt(m)+'. Lãi 1% mỗi ngày.')}
-else if(a=='repay'){const m=Math.min(S.cash,S.loan);if(m<=0)return say('Không có gì để trả.');S.cash-=m;S.loan-=m;say('Đã trả nợ '+fmt(m)+'.')}
-else if(a.startsWith('sell:')){const id=a.slice(5),i=I.find(t=>t.id==id);if(!S.items[id])return;delete S.items[id];S.cash+=i.p*.8;say('Đã bán '+i.n+' được '+fmt(i.p*.8)+'.')}
-snd(440);render();hud()}
+if(a=='rent'){const c=S.day>S.rentDue?132:120;if(S.cash<c)return say('Not enough cash for rent.');S.cash-=c;S.rentDue=Math.max(S.rentDue,S.day)+7;say('Rent paid: '+fmt(c)+'.')}
+else if(a=='home'){if(S.cash<300)return say('You need a $300 deposit.');S.cash-=300;S.home=true;S.out=null;S.rentDue=S.day+7;say('You have a home again.')}
+else if(a=='elec'){if(S.cash<25)return say('Not enough cash for electricity.');S.cash-=25;S.elecDue=Math.max(S.elecDue,S.day)+3;if(S.home)S.out=null;say('Electricity paid.')}
+else if(a=='eat'){if(S.cash<12)return say('Not enough cash for food.');S.cash-=12;S.ate=S.day;say('You ate a meal.')}
+else if(a=='borrow'){const m=Math.floor(iv()*.5-S.loan);if(m<=0)return say('No collateral left to borrow against.');S.loan+=m;S.cash+=m;say('Borrowed '+fmt(m)+'. Interest is 1% a day.')}
+else if(a=='repay'){const m=Math.min(S.cash,S.loan);if(m<=0)return say('Nothing to repay.');S.cash-=m;S.loan-=m;say('Repaid '+fmt(m)+'.')}
+else if(a.startsWith('sell:')){const i=I.find(t=>t.id==a.slice(5));if(!S.items[i.id])return;delete S.items[i.id];S.cash+=i.p*.8;say('Sold '+i.n+' for '+fmt(i.p*.8)+'.')}
+else if(a=='music'){S.music=!S.music;music(S.music)}
+else if(a=='reset'){if(!S.over&&!window.rc){window.rc=1;say('Tap RESET again to delete your progress.');setTimeout(()=>window.rc=0,4000);return}window.rc=0;const n=S.name;try{localStorage.removeItem(KEY)}catch(e){}S=fresh(n);A.forEach(a=>{P[a.id]=a.p;H[a.id]=Array(60).fill(a.p)});tab=null;say('New game. Good luck.')}
+snd(440);refresh();hud()}
 function day(){S.day++;if(S.loan>0)S.loan*=1.01;
-if(S.home&&S.day>S.elecDue&&S.out===null){S.out=S.day;say('Mất điện! Điện thoại chỉ trụ được 1 ngày. Hãy trả tiền điện.')}
-if(S.day-S.ate>=3){S.cash-=800;S.ate=S.day;say('Bạn kiệt sức, phải vào viện. Viện phí 800 USD.')}
+if(S.home&&S.day>S.elecDue&&S.out===null){S.out=S.day;say('Power cut! Your phone lasts 1 day. Pay the electricity bill.')}
+if(S.day-S.ate>=3){S.cash-=800;S.ate=S.day;say('You collapsed and went to hospital. Bill: $800.')}
 if(S.home&&!S.items.flat&&S.day>=S.rentDue+7)evict();
-if(S.cash<0&&!iv()&&!Object.keys(S.hold).length&&!S.over){S.over=true;say('Cháy tài khoản. Hết tài sản để thế chấp. Bấm Chơi lại.')}}
+if(S.cash<0&&!iv()&&!Object.keys(S.hold).length&&!S.over){S.over=true;tab='over';build()}}
 async function pull(){try{const r=await fetch('/api/data');if(!r.ok)return;const d=await r.json();LIVE=d.prices||{};LN=d.news||[]}catch(e){}}
-function tick(){if(!S||S.over)return;S.hour++;if(S.hour>=24){S.hour=0;day()}
+function tick(){if(!S||S.over)return;S.hr++;if(S.hr>=24){S.hr=0;day()}
 A.forEach(a=>{if(LIVE[a.id]){P[a.id]=LIVE[a.id];H[a.id].push(P[a.id]);H[a.id].shift()}else if(open(a)){const z=(Math.random()+Math.random()+Math.random()-1.5)*2;P[a.id]=Math.max(a.p*.05,P[a.id]*(1+a.v*z));H[a.id].push(P[a.id]);H[a.id].shift()}});
-if(LN.length&&S.hour%4==0)say('Tin thật: '+LN[ni++%LN.length]);else if(!LN.length&&Math.random()<.07){const e=NEWS[ni++%NEWS.length];A.forEach(a=>{if(a.id==e[1]||a.c==e[1])P[a.id]*=1+e[2]});say('Tin mô phỏng: '+e[0])}
-const w=nw();while(S.lvl<5&&w>=TH[S.lvl]){S.lvl++;burst();snd(1046);say('Lên cấp: '+TITLES[S.lvl])}
-if(S.hour%6==0)save();render();hud()}
-function hud(){$('#cs').textContent=fmt(S.cash);$('#wo').textContent=fmt(nw());const d=['T2','T3','T4','T5','T6','T7','CN'][S.day%7];$('#tm').textContent='Ngày '+S.day+' ('+d+')';$('#op').textContent=String(S.hour).padStart(2,'0')+':00';$('#lv').textContent=TITLES[S.lvl]+' | '+S.name;$('#cs').className=S.cash<0?'dn':''}
-function render(){const p=$('#pn');let h='';
-if(S.over)h='<p><b>Hết game.</b> Giá trị cuối: '+fmt(nw())+'</p><div class="bt"><button class="p" data-a="reset">Chơi lại</button></div>';
-else if(tab=='trade'){h='<div class="bt">'+CATS.map(c=>'<button data-c="'+c+'" class="'+(c==cat?'on':'')+'">'+c+'</button>').join('')+'</div>';
-A.filter(a=>a.c==cat).forEach(a=>{const hh=H[a.id],ch=P[a.id]/hh[0]-1,u=S.hold[a.id]||0;h+='<div class="row" data-s="'+a.id+'" style="cursor:pointer;'+(a.id==sel?'background:rgba(211,47,47,.12)':'')+'"><div><b>'+a.n+'</b><br><span class="m">'+(LIVE[a.id]?'Giá thật | ':'')+(open(a)?'Đang mở':'Đóng cửa')+(u?' | có '+fmt(u*P[a.id]):'')+'</span></div><div style="text-align:right"><b>'+fmt(P[a.id])+'</b><br><span class="'+(ch>=0?'up':'dn')+'">'+(ch>=0?'+':'')+(ch*100).toFixed(1)+'%</span></div></div>'});
-const a=A.find(t=>t.id==sel);h+='<p class="m">Đang chọn: <b>'+a.id+'</b></p><div class="bt"><button class="p" data-b="100">Mua $100</button><button class="p" data-b="0.25">Mua 25%</button><button class="p" data-b="all">Mua hết</button><button data-b="sell">Bán hết</button></div>'}
-else if(tab=='shop'){I.forEach(i=>{const own=S.items[i.id],out=i.lim&&S.lim[i.id]<=0;h+='<div class="row"><div><b>'+i.n+'</b>'+(i.lim?' <span class="up">[LIMITED còn '+S.lim[i.id]+']</span>':'')+'<br><span class="m">'+i.t+'</span></div><div>'+(own?'<button data-a="sell:'+i.id+'">Bán '+fmt(i.p*.8)+'</button>':'<button class="p" data-buy="'+i.id+'"'+(S.cash<i.p||out?' disabled':'')+'>'+fmt(i.p)+'</button>')+'</div></div>'})}
-else if(tab=='life'){const late=S.day>S.rentDue;
-h+=S.home?(S.items.flat?'<div class="row"><span>Nhà: căn hộ của bạn</span></div>':'<div class="row"><span>Tiền nhà $120. Hạn: ngày '+S.rentDue+(late?' <b class="dn">(quá hạn, phạt 10%)</b>':'')+'<br><span class="m">Quá 1 tuần không trả sẽ bị đuổi</span></span><button class="p" data-a="rent">Trả</button></div>'):'<div class="row"><span class="dn"><b>Bạn đang ngủ gầm cầu.</b><br><span class="m">Chỉ còn điện thoại và laptop (nếu có)</span></span><button class="p" data-a="home">Thuê lại $300</button></div>';
-h+='<div class="row"><span>Tiền điện $25. Hạn: ngày '+S.elecDue+(S.out!==null&&S.home?' <b class="dn">(mất điện)</b>':'')+'</span><button class="p" data-a="elec">Trả</button></div>';
-h+='<div class="row"><span>Ăn uống $12. Đã '+(S.day-S.ate)+'/3 ngày chưa ăn<br><span class="m">Nhịn 3 ngày thì vào viện mất $800</span></span><button class="p" data-a="eat">Ăn</button></div>';
-h+='<div class="row"><span>Nợ thế chấp: <b>'+fmt(S.loan)+'</b><br><span class="m">Vay tối đa 50% giá đồ. Lãi 1% mỗi ngày</span></span><span><button data-a="borrow">Vay</button> <button data-a="repay">Trả nợ</button></span></div>';
-h+='<div class="bt"><button data-a="reset" style="margin-top:6px">Chơi lại từ đầu</button></div>'}
-else{h='<b>Top người giàu nhất</b>';const l=board.length?board:[{name:S.name,worth:nw()}];l.forEach((b,i)=>{h+='<div class="row"><span>#'+(i+1)+' '+esc(b.name)+'</span><b>'+fmt(b.worth)+'</b></div>'});if(!board.length)h+='<p class="m">Bảng xếp hạng chung cần đăng nhập để hiện.</p>'}
-p.innerHTML=h}
-document.addEventListener('click',e=>{const t=e.target.closest('button,[data-s]');if(!t||!S)return;const d=t.dataset;
-if(d.t){tab=d.t;document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b==t));render()}
-else if(d.c){cat=d.c;sel=A.find(a=>a.c==cat).id;render()}
-else if(d.s){sel=d.s;render()}
-else if(d.b)trade(d.b=='sell'?'sell':'buy',d.b=='all'?'all':+d.b);
-else if(d.buy)buy(d.buy);
-else if(d.a=='reset'){if(confirm2())return}
-else if(d.a)act(d.a)});
-let rc=0;function confirm2(){if(S.over||rc){localStorage.removeItem(KEY);S=fresh(S.name);rc=0;A.forEach(a=>{P[a.id]=a.p;H[a.id]=Array(60).fill(a.p)});say('Game mới. Chúc may mắn.');render();hud();return true}rc=1;say('Bấm Chơi lại lần nữa để xác nhận xoá tiến độ.');setTimeout(()=>rc=0,4000);return true}
-$('#mu').onclick=()=>{S.music=!S.music;music(S.music);$('#mu').classList.toggle('on',S.music)};
-function begin(){$('#start').style.display='none';hud();render();setInterval(tick,1000);setInterval(frame,80);setInterval(push,20000);net();pull();setInterval(pull,30000)}
-$('#go').onclick=()=>{S=fresh(($('#nm').value||'Quỹ của tôi').trim().slice(0,20));begin()};
-async function net(){try{if(typeof claude=='undefined')return;const u=await claude.use('user'),d=await claude.use('db');if(!u||!d)return;uid=await u.id();db=d;d.collection('board').onSnapshot(s=>{board=s.docs.map(x=>x.data()).filter(x=>x&&typeof x.worth=='number').sort((a,b)=>b.worth-a.worth).slice(0,10);if(tab=='top')render()})}catch(e){}}
+if(LN.length&&S.hr%6==0)news('Live: '+LN[ni++%LN.length]);else if(!LN.length&&Math.random()<.07){const e=NEWS[ni++%NEWS.length];A.forEach(a=>{if(a.id==e[1]||a.t==e[1])P[a.id]*=1+e[2]});news('Sim news: '+e[0])}
+const w=nw();while(S.lvl<5&&w>=TH[S.lvl]){S.lvl++;snd(1046);say('LEVEL UP: '+TITLES[S.lvl]+'!')}
+if(S.hr%6==0)save();refresh();hud()}
+function bills(){let n=0;if(S.home&&!S.items.flat&&S.day>=S.rentDue-1)n++;if(S.day>=S.elecDue-1)n++;if(S.day-S.ate>=2)n++;if(!S.home)n++;return n}
+function hud(){const w=nw(),e=et();$('#cs').textContent=fmtc(S.cash);$('#nw').textContent=fmtc(w);$('#clk').textContent=(e.day+', '+e.date+' | '+e.time+' ET | '+(mkt()?'MARKET OPEN':'MARKET CLOSED')).toUpperCase();$('#rk').textContent='LV '+(S.lvl+1);
+const lo=S.lvl?TH[S.lvl-1]:0,hi=TH[S.lvl],pc=hi?Math.max(0,Math.min(1,(w-lo)/(hi-lo))):1;$('#xp').style.width=pc*100+'%';$('#xl').textContent='LV '+(S.lvl+1)+': '+TITLES[S.lvl].toUpperCase();$('#xv').textContent=fmtc(w)+(hi?' / '+fmtc(hi):'');
+const n=bills(),b=$('#bd');b.style.display=n?'flex':'none';b.textContent=n;
+const h=H[sel].slice(-14),mn=Math.min(...h),mx=Math.max(...h),rg=(mx-mn)||1;const ln=$('#ln');ln.setAttribute('points',h.map((v,i)=>{const x=2.34+.52*i/13,z=52+16*(v-mn)/rg;return(195+(x-1.9)*38).toFixed(1)+','+(350+(x+1.9)*19-z).toFixed(1)}).join(' '));ln.setAttribute('stroke',h[13]>=h[0]?'#7cf29a':'#ff8a80')}
+function renderRes(){const t=q.trim().toLowerCase(),l=A.filter(a=>!t||a.id.toLowerCase().includes(t)||a.n.toLowerCase().includes(t)||a.t.toLowerCase().includes(t)).slice(0,5);
+$('#res').innerHTML=l.length?l.map(a=>{const c=P[a.id]/H[a.id][0]-1,u=S.hold[a.id]||0;return'<button class="row'+(a.id==sel?' on':'')+'" data-s="'+a.id+'"><span><b>'+a.id+'</b><br><span class="mu">'+a.n+' | '+a.t+' | '+(LIVE[a.id]?'LIVE':open(a)?'OPEN':'CLOSED')+(u?' | own '+fmt(u*P[a.id]):'')+'</span></span><span style="text-align:right"><b>'+fp(P[a.id])+'</b><br><span class="'+(c>=0?'up':'dn')+'">'+(c>=0?'+':'')+(c*100).toFixed(1)+'%</span></span></button>'}).join(''):'<p class="mu">No assets match your search.</p>'}
+function renderAct(){const u=S.hold[sel]||0;$('#act').innerHTML='<p class="mu">'+sel+': you hold '+fmt(u*P[sel])+'. Fee '+(rate()*100).toFixed(1)+'%</p><div class="rw">'+[['100','$100'],['0.25','25%'],['all','ALL']].map(c=>'<button class="ch'+(S.amt==c[0]?' on':'')+'" data-m="'+c[0]+'">'+c[1]+'</button>').join('')+'</div><div class="rw" style="margin-top:8px"><button class="bs g" data-b="buy">BUY</button><button class="bs r" data-b="sell">SELL</button></div>'}
+function build(){const sw=$('#sw'),h=$('#sh');document.querySelectorAll('#nav button').forEach(b=>b.style.outline=b.dataset.t==tab?'3px solid #ffca28':'');if(!tab){sw.style.display='none';return}sw.style.display='block';let x='';
+if(tab=='trade'){h.innerHTML='<div class="hd"><span>TRADE</span><span class="mu">US MARKET '+(mkt()?'OPEN':'CLOSED')+'</span></div><label class="sr"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6" fill="none" stroke="#9fb4e8" stroke-width="2.5"/><line x1="16" y1="16" x2="21" y2="21" stroke="#9fb4e8" stroke-width="2.5"/></svg><input id="q" value="'+esc(q)+'" placeholder="Search BTC, Apple, gold" aria-label="Search assets" autocomplete="off"></label><div id="res"></div><div id="act"></div>';renderRes();renderAct();return}
+if(tab=='shop'){x='<div class="hd"><span>SHOP</span><span class="mu">Cash '+fmt(S.cash)+'</span></div>'+I.map(i=>{const o=S.items[i.id],out=i.lim&&S.lim[i.id]<=0;return'<div class="row"><span><b>'+i.n+'</b>'+(i.lim?' <span class="up">LIMITED '+S.lim[i.id]+' left</span>':'')+'<br><span class="mu">'+i.t+'</span></span>'+(o?'<button class="sb" data-a="sell:'+i.id+'">SELL '+fmt(i.p*.8)+'</button>':'<button class="sb" data-buy="'+i.id+'"'+(S.cash<i.p||out?' disabled':'')+'>'+fmt(i.p)+'</button>')+'</div>'}).join('')}
+else if(tab=='life'){const late=S.day>S.rentDue;x='<div class="hd"><span>LIFE</span><span class="mu">Day '+S.day+'</span></div>'+(S.home?(S.items.flat?'<div class="row"><b>Home: your apartment</b></div>':'<div class="row"><span><b>Rent $120</b><br><span class="mu">Due day '+S.rentDue+(late?' (LATE, +10%)':'')+'. Unpaid for a week and you are evicted.</span></span><button class="sb" data-a="rent">PAY</button></div>'):'<div class="row"><span><b class="dn">You sleep under a bridge</b><br><span class="mu">Only your phone and laptop are left.</span></span><button class="sb" data-a="home">RENT $300</button></div>')+'<div class="row"><span><b>Electricity $25</b><br><span class="mu">Due day '+S.elecDue+(S.out!==null&&S.home?' (POWER CUT)':'')+'</span></span><button class="sb" data-a="elec">PAY</button></div><div class="row"><span><b>Food $12</b><br><span class="mu">'+(S.day-S.ate)+' of 3 days without food. Day 3 means hospital, $800.</span></span><button class="sb" data-a="eat">EAT</button></div><div class="row"><span><b>Loan '+fmt(S.loan)+'</b><br><span class="mu">Up to 50% of your stuff. 1% interest a day.</span></span><span class="rw"><button class="sb" data-a="borrow">BORROW</button><button class="sb" data-a="repay">REPAY</button></span></div>'}
+else if(tab=='me'){const l=board.length?board:[{name:S.name,worth:nw()}];x='<div class="hd"><span>'+esc(S.name)+'</span><span class="mu">LV '+(S.lvl+1)+' '+TITLES[S.lvl]+'</span></div><div class="hd" style="color:#fff">TOP RICHEST</div>'+l.map((b,i)=>'<div class="row"><span>#'+(i+1)+' '+esc(b.name)+'</span><b>'+fmtc(b.worth)+'</b></div>').join('')+(board.length?'':'<p class="mu">The shared leaderboard is coming soon.</p>')+'<div class="rw"><button class="sb" data-a="music">MUSIC '+(S.music?'ON':'OFF')+'</button><button class="sb" data-a="reset" style="background:#c62828">RESET</button></div>'}
+else if(tab=='over'){x='<div class="hd"><span>GAME OVER</span></div><p>Your account is wiped out and you have nothing left to mortgage. Final net worth: '+fmt(nw())+'</p><button class="bs g" data-a="reset">PLAY AGAIN</button>'}
+h.innerHTML=x}
+function refresh(){if(tab=='trade'){if($('#res')){renderRes();renderAct()}}else if(tab)build()}
+document.addEventListener('click',e=>{if(!S)return;const t=e.target.closest('[data-t],[data-s],[data-m],[data-b],[data-a],[data-buy],[data-x]');if(!t)return;const d=t.dataset;
+if(d.t){tab=tab==d.t?null:d.t;build()}else if(d.x){tab=null;build()}else if(d.s){sel=d.s;renderRes();renderAct();hud()}else if(d.m){S.amt=d.m;renderAct()}else if(d.b)trade(d.b);else if(d.buy)buy(d.buy);else if(d.a)act(d.a)});
+document.addEventListener('input',e=>{if(e.target.id=='q'){q=e.target.value;renderRes()}});
+$('#mu').onclick=()=>act('music');
+function begin(){$('#st').style.display='none';hud();build();news('Welcome to the trading floor');setInterval(tick,1000);setInterval(()=>S&&hud(),30000);setInterval(push,20000);net();pull();setInterval(pull,30000)}
+$('#go').onclick=()=>{S=fresh(($('#nm').value||'My Fund').trim().slice(0,20));begin()};
+async function net(){try{if(typeof claude=='undefined')return;const u=await claude.use('user'),d=await claude.use('db');if(!u||!d)return;uid=await u.id();db=d;d.collection('board').onSnapshot(s=>{board=s.docs.map(x=>x.data()).filter(x=>x&&typeof x.worth=='number').sort((a,b)=>b.worth-a.worth).slice(0,10);if(tab=='me')build()})}catch(e){}}
 function push(){try{if(!db||!uid||S.over)return;const w=Math.round(nw());if(w==lastPush)return;lastPush=w;Promise.resolve(db.doc('board/'+uid).set({name:S.name,worth:w,ts:Date.now()})).catch(()=>{})}catch(e){}}
-function frame(){fr++;if(!S)return;const c=$('#sc'),g=c.getContext('2d');const R=(x,y,w,h,k)=>{g.fillStyle=k;g.fillRect(x,y,w,h)};const night=S.hour<6||S.hour>=19;
-if(S.home){R(0,0,160,72,night?'#3a1216':'#c62828');R(0,52,160,20,'#5d4037');R(112,8,30,22,'#fff');R(114,10,26,18,night?'#10204a':'#8ed1ff');if(night)R(132,13,4,4,'#fff3a0');else R(118,13,5,5,'#ffe066');R(20,46,80,5,'#8d6e63');R(24,51,4,14,'#6d4c41');R(92,51,4,14,'#6d4c41')}
-else{R(0,0,160,72,'#16213a');R(0,40,160,6,'#555');R(0,46,160,26,'#2b2b2b');R(20,18,6,28,'#444');R(130,18,6,28,'#444')}
-const bx=S.home?0:60,by=S.home?0:10;
-if(S.home){R(48,26,30,20,'#222');R(50,28,26,14,'#0b1020');R(60,42,6,4,'#333');const h=H[sel].slice(-26),mn=Math.min(...h),mx=Math.max(...h)||1,rg=(mx-mn)||1;h.forEach((v,i)=>R(50+i,28+Math.round(12-(v-mn)/rg*12),1,2,h[i]>=h[0]?'#4caf50':'#ef5350'));if(S.items.pc){R(82,34,10,12,'#444');R(84,36,4,2,'#0f0')}if(S.items.laptop)R(30,42,14,3,'#ccc')}
-R(36+bx,34+by,12,14,'#fff');R(41+bx,35+by,2,8,'#c62828');R(38+bx,24+by,8,8,'#f1c27d');R(38+bx,24+by,8,2,'#3e2723');R(40+bx,28+by,1,1,'#000');R(43+bx,28+by,1,1,'#000');
-R(46+bx,38+by+(typing>0?((fr>>1)&1)*2:0),8,3,'#f1c27d');if(typing>0)typing--;
-if(!S.home){R(56+bx,40+by,3,5,'#111')}
-const it=S.items;if(it.gold){R(104,62,10,4,'#ffd54f');R(106,58,10,4,'#ffca28')}if(it.bike){R(6,62,16,2,'#333');R(6,60,3,3,'#111');R(19,60,3,3,'#111')}if(it.flat)R(4,16,12,22,'#bbb');if(it.office)R(4,8,14,30,'#90a4ae');if(it.rolex)R(100,48,4,4,'#fdd835');if(it.car){R(122,56,30,8,'#42a5f5');R(128,50,18,6,'#90caf9');R(126,63,5,4,'#111');R(144,63,5,4,'#111')}if(it.super){R(116,60,40,6,'#e53935');R(126,56,18,4,'#ef9a9a');R(120,65,6,4,'#111');R(146,65,6,4,'#111')}
-if(S.home&&S.out!==null)R(0,0,160,72,'rgba(0,0,0,.5)');
-g.font='8px monospace';fl=fl.filter(f=>f.y>-8);fl.forEach(f=>{f.y-=.8;g.fillStyle=f.g?'#66ff66':'#ff7777';g.fillText(f.s,f.x,f.y)});
-cf=cf.filter(p=>p.t>0);cf.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.t--;R(p.x,p.y,2,2,p.c)});
-const k=$('#ch'),x=k.getContext('2d'),h=H[sel],mn=Math.min(...h),mx=Math.max(...h),rg=(mx-mn)||1,up=h[h.length-1]>=h[0];x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--panel')||'#fff';x.fillRect(0,0,320,64);x.strokeStyle=up?'#43a047':'#e53935';x.lineWidth=2;x.beginPath();h.forEach((v,i)=>{const px=i*320/59,py=58-(v-mn)/rg*52;i?x.lineTo(px,py):x.moveTo(px,py)});x.stroke()}
 if(load())begin();
 </script>
 </body>
